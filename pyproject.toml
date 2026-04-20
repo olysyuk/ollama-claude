@@ -1,0 +1,29 @@
+[project]
+name = "ollama-claude-proxy"
+version = "0.1.0"
+description = "Streaming proxy that transforms XML tags for Claude Code compatibility with local Ollama models"
+requires-python = ">=3.10"
+dependencies = [
+    "httpx>=0.28.0",
+    "starlette>=0.52.0",
+    "uvicorn>=0.40.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+ollama-claude-proxy = "ollama_claude_proxy:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["ollama_claude_proxy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]

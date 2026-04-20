@@ -1,0 +1,32 @@
+#!/bin/bash
+#
+# Wrapper script to run Claude Code with Ollama via the streaming proxy.
+#
+# Usage:
+#   ollama-claude                    # Uses default model (gpt-oss-24k)
+#   ollama-claude --model qwen3-coder  # Use specific model
+#   ollama-claude -p 'your prompt'    # Non-interactive mode
+#
+
+export ANTHROPIC_AUTH_TOKEN=ollama
+export ANTHROPIC_API_KEY=""
+export ANTHROPIC_BASE_URL="http://localhost:11435"  # Point to proxy (not 11434!)
+
+# Find proxy directory (relative to this script, or use env var)
+SCRIPT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+PROXY_DIR="${OLLAMA_CLAUDE_PROXY_DIR:-$SCRIPT_DIR}"
+
+# Start proxy if not running
+if ! pgrep -f "ollama_claude_proxy" > /dev/null 2>&1; then
+    cd "$PROXY_DIR" && uv run python -m ollama_claude_proxy > /tmp/ollama-claude-proxy.log 2>&1 &
+    sleep 1  # Wait for proxy to start
+fi
+
+# Check if --model is already specified in arguments
+for arg in "$@"; do
+    if [[ "$arg" == "--model" ]] || [[ "$arg" == --model=* ]]; then
+        exec claude "$@"
+    fi
+done
+
+exec claude --model gpt-oss-24k "$@"
